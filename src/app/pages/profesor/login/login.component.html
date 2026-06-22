@@ -7,21 +7,21 @@
 
   <div class="card shadow-lg border-0">
     <div class="card-body p-4">
-      <div *ngIf="errorLogin" class="alert alert-danger">❌ Usuario o contraseña incorrectos.</div>
+      <div *ngIf="errorLogin" class="alert alert-danger"> Usuario o contraseña incorrectos.</div>
 
       <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
         <div class="mb-3">
           <label class="form-label fw-semibold">Usuario</label>
           <input type="text" formControlName="usuario" class="form-control form-control-lg"
                  [class.is-invalid]="enviado && form.get('usuario')?.invalid"
-                 placeholder="profesor" />
+                 placeholder="" />
           <div class="invalid-feedback">Campo requerido.</div>
         </div>
         <div class="mb-4">
           <label class="form-label fw-semibold">Contraseña</label>
           <input type="password" formControlName="password" class="form-control form-control-lg"
                  [class.is-invalid]="enviado && form.get('password')?.invalid"
-                 placeholder="••••" />
+                 placeholder="" />
           <div class="invalid-feedback">Campo requerido.</div>
         </div>
         <div class="d-grid">
@@ -34,7 +34,7 @@
         ¿Eres alumno? <a href="/alumno">Entra aquí</a>
       </p>
       <p class="text-center text-muted small mt-2 mb-0">
-        Credenciales: <code>profesor / 1234</code>
+        Credenciales: <code>superadmin / angular4321</code>
       </p>
     </div>
   </div>

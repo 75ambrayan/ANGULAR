@@ -97,7 +97,7 @@ export class CrearTestComponent implements OnInit {
 
     await this.testService.guardarTest(test);
     this.guardando = false;
-    alert('✅ Test guardado correctamente en Firebase.');
+    alert(' Test guardado correctamente en Firebase.');
     this.form.reset();
     this.preguntas.clear();
     this.agregarPregunta();
@@ -106,7 +106,7 @@ export class CrearTestComponent implements OnInit {
 
   async activar(test: Test): Promise<void> {
     await this.testService.activarTest(test.id!);
-    alert(`✅ Test "${test.titulo}" activado. Los alumnos ya pueden resolverlo.`);
+    alert(` Test "${test.titulo}" activado. Los alumnos ya pueden resolverlo.`);
   }
 
   async desactivar(test: Test): Promise<void> {

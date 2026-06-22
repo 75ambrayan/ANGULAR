@@ -7,12 +7,12 @@
 
   <!-- Banner pausado por profe -->
   <div *ngIf="pausadoPorProfe" class="alert alert-warning text-center fw-bold fs-5 mb-3">
-    ⏸️ El profesor pausó el examen. Tu test fue enviado automáticamente.
+     El profesor pausó el examen. Tu test fue enviado automáticamente.
   </div>
 
   <!-- Banner tiempo agotado -->
   <div *ngIf="tiempoAgotado" class="alert alert-danger text-center fw-bold fs-5 mb-3">
-    ⏰ ¡Tiempo agotado! Tu test fue enviado automáticamente.
+     ¡Tiempo agotado! Tu test fue enviado automáticamente.
   </div>
 
   <div *ngIf="!cargando && test">
@@ -30,7 +30,7 @@
         <div class="text-end">
           <!-- Contador -->
           <div class="fw-bold fs-4 font-monospace" [class.text-warning]="tiempoEnPeligro">
-            ⏱️ {{ tiempoFormateado }}
+             {{ tiempoFormateado }}
           </div>
           <small>{{ respondidas }}/{{ test.preguntas.length }} respondidas</small>
         </div>
@@ -39,7 +39,7 @@
 
     <!-- Advertencia último minuto -->
     <div *ngIf="tiempoEnPeligro && !tiempoAgotado" class="alert alert-warning py-2 text-center fw-semibold">
-      ⚠️ ¡Menos de 1 minuto! El test se enviará automáticamente cuando acabe el tiempo.
+       ¡Menos de 1 minuto! El test se enviará automáticamente cuando acabe el tiempo.
     </div>
 
     <!-- Navegador de preguntas -->
@@ -59,7 +59,7 @@
       <div class="card-header bg-dark text-white d-flex justify-content-between">
         <span class="fw-bold">Pregunta {{ preguntaActual + 1 }} de {{ test.preguntas.length }}</span>
         <span class="badge bg-info text-dark">
-          🏅 {{ test.puntajePorPregunta[preguntaActual] }} pts
+           {{ test.puntajePorPregunta[preguntaActual] }} pts
         </span>
       </div>
       <div class="card-body">
@@ -95,13 +95,13 @@
     </div>
 
     <!-- Error -->
-    <div *ngIf="error" class="alert alert-warning">⚠️ {{ error }}</div>
+    <div *ngIf="error" class="alert alert-warning"> {{ error }}</div>
 
     <!-- Enviar -->
     <div class="d-grid">
       <button class="btn btn-success btn-lg fw-bold" (click)="enviar()" [disabled]="enviando || tiempoAgotado">
         <span *ngIf="enviando" class="spinner-border spinner-border-sm me-2"></span>
-        {{ enviando ? 'Enviando...' : '📤 Enviar Test (' + respondidas + '/' + test.preguntas.length + ')' }}
+        {{ enviando ? 'Enviando...' : 'Enviar Test (' + respondidas + '/' + test.preguntas.length + ')' }}
       </button>
     </div>
 

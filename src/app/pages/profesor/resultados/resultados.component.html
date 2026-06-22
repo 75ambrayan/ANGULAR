@@ -2,7 +2,7 @@
   <div class="d-flex align-items-center gap-3 mb-4">
     <a routerLink="/profesor/tests" class="btn btn-outline-secondary">← Volver</a>
     <div>
-      <h3 class="fw-bold mb-0">📊 Resultados: {{ test?.titulo }}</h3>
+      <h3 class="fw-bold mb-0"> Resultados: {{ test?.titulo }}</h3>
       <small class="text-muted">{{ respuestas.length }} alumno(s) completaron el test</small>
     </div>
   </div>
@@ -45,12 +45,12 @@
 
   <!-- Sin respuestas -->
   <div *ngIf="!cargando && respuestas.length === 0" class="alert alert-info">
-    📭 Ningún alumno ha respondido este test aún.
+     Ningún alumno ha respondido este test aún.
   </div>
 
   <!-- Tabla de resultados -->
   <div *ngIf="!cargando && respuestas.length > 0" class="card shadow-sm mb-4">
-    <div class="card-header bg-dark text-white fw-bold">🏆 Ranking de alumnos</div>
+    <div class="card-header bg-dark text-white fw-bold"> Ranking de alumnos</div>
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead class="table-secondary">
@@ -67,9 +67,9 @@
         <tbody>
           <tr *ngFor="let r of respuestas; let i = index">
             <td>
-              <span *ngIf="i === 0">🥇</span>
-              <span *ngIf="i === 1">🥈</span>
-              <span *ngIf="i === 2">🥉</span>
+              <span *ngIf="i === 0"></span>
+              <span *ngIf="i === 1"></span>
+              <span *ngIf="i === 2"></span>
               <span *ngIf="i > 2">{{ i + 1 }}</span>
             </td>
             <td class="fw-semibold">{{ r.nombreAlumno }}</td>
@@ -80,12 +80,12 @@
                 {{ r.puntajeVigesimal | number:'1.0-2' }}
               </span>
               <small class="text-muted"> / 20</small>
-              <span *ngIf="r.enviadoPorTiempo" class="ms-1 badge bg-warning text-dark" title="Enviado por tiempo">⏰</span>
+              <span *ngIf="r.enviadoPorTiempo" class="ms-1 badge bg-warning text-dark" title="Enviado por tiempo"></span>
             </td>
             <td class="text-muted">{{ r.puntaje }} / {{ r.total }}</td>
             <td>
               <span class="badge" [class.bg-success]="aprobado(r)" [class.bg-danger]="!aprobado(r)">
-                {{ aprobado(r) ? '✅ Aprobado' : '❌ Desaprobado' }}
+                {{ aprobado(r) ? ' Aprobado' : ' Desaprobado' }}
               </span>
             </td>
             <td><small class="text-muted">{{ r.fecha }}</small></td>
@@ -102,7 +102,7 @@
   <div *ngIf="alumnoDetalle && test" class="modal-overlay" (click)="cerrarDetalle()">
     <div class="card shadow-lg" style="max-width:560px;width:100%;max-height:80vh;overflow-y:auto" (click)="$event.stopPropagation()">
       <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-        <span class="fw-bold">📄 {{ alumnoDetalle.nombreAlumno }}</span>
+        <span class="fw-bold"> {{ alumnoDetalle.nombreAlumno }}</span>
         <span class="badge bg-light text-dark fs-6">
           Nota: {{ alumnoDetalle.puntajeVigesimal | number:'1.0-2' }} / 20
         </span>
@@ -122,8 +122,8 @@
                [class.text-white]="j === alumnoDetalle.respuestas[i] && j !== preg.respuestaCorrecta"
                [class.bg-light]="j !== preg.respuestaCorrecta && j !== alumnoDetalle.respuestas[i]">
             {{ op }}
-            <span *ngIf="j === preg.respuestaCorrecta"> ✅</span>
-            <span *ngIf="j === alumnoDetalle.respuestas[i] && j !== preg.respuestaCorrecta"> ❌ (eligió esta)</span>
+            <span *ngIf="j === preg.respuestaCorrecta"> </span>
+            <span *ngIf="j === alumnoDetalle.respuestas[i] && j !== preg.respuestaCorrecta">  (eligió esta)</span>
           </div>
         </div>
       </div>

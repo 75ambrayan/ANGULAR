@@ -1,6 +1,6 @@
 <div class="container mt-5" style="max-width:480px">
   <div class="text-center mb-4">
-    <div style="font-size:3rem">📝</div>
+    <div style="font-size:3rem"></div>
     <h2 class="fw-bold">Portal del Alumno</h2>
     <p class="text-muted">Ingresa tu nombre y resuelve el test activo</p>
   </div>
@@ -11,14 +11,14 @@
   </div>
 
   <div *ngIf="!cargando && !testActivo" class="alert alert-warning text-center">
-    <div style="font-size:2rem">⏳</div>
+    <div style="font-size:2rem"></div>
     <strong>No hay ningún test activo en este momento.</strong>
     <p class="mb-0 mt-1 small">Espera a que tu profesor active un test.</p>
   </div>
 
   <div *ngIf="!cargando && testActivo" class="card shadow-lg border-0">
     <div class="card-header bg-success text-white text-center fw-bold py-3">
-      🟢 Test disponible: {{ testActivo.titulo }}
+       Test disponible: {{ testActivo.titulo }}
     </div>
     <div class="card-body p-4">
       <p class="text-muted text-center mb-3">

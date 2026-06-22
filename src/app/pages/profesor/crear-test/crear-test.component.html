@@ -3,7 +3,7 @@
   <!-- Header -->
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="fw-bold mb-0">🎓 Panel del Profesor</h2>
+      <h2 class="fw-bold mb-0"> Panel del Profesor</h2>
       <p class="text-muted mb-0">Gestiona tus tests y revisa resultados</p>
     </div>
     <button class="btn btn-outline-danger" (click)="logout()">Cerrar sesión</button>
@@ -14,7 +14,7 @@
     <!-- COLUMNA IZQUIERDA: Mis tests -->
     <div class="col-md-5">
       <div class="card shadow-sm h-100">
-        <div class="card-header bg-dark text-white fw-bold">📋 Mis Tests</div>
+        <div class="card-header bg-dark text-white fw-bold"> Mis Tests</div>
         <div class="card-body p-0">
           <div *ngIf="cargandoTests" class="text-center p-4">
             <div class="spinner-border text-primary"></div>
@@ -34,7 +34,7 @@
                   </small>
                   <div class="mt-1">
                     <span class="badge" [class.bg-success]="test.activo" [class.bg-secondary]="!test.activo">
-                      {{ test.activo ? '🟢 Activo' : '⚪ Inactivo' }}
+                      {{ test.activo ? ' Activo' : ' Inactivo' }}
                     </span>
                   </div>
                 </div>
@@ -54,7 +54,7 @@
     <!-- COLUMNA DERECHA: Crear nuevo test -->
     <div class="col-md-7">
       <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white fw-bold">➕ Crear Nuevo Test</div>
+        <div class="card-header bg-primary text-white fw-bold"> Crear Nuevo Test</div>
         <div class="card-body">
           <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
 
@@ -69,7 +69,7 @@
 
             <!-- Tiempo límite -->
             <div class="mb-4">
-              <label class="form-label fw-semibold">⏱️ Tiempo límite (minutos) *</label>
+              <label class="form-label fw-semibold"> Tiempo límite (minutos) *</label>
               <div class="input-group" style="max-width:220px">
                 <input type="number" formControlName="tiempoLimiteMinutos" class="form-control"
                        [class.is-invalid]="enviado && form.get('tiempoLimiteMinutos')?.invalid"
@@ -118,7 +118,7 @@
 
                   <!-- Puntaje por pregunta -->
                   <div class="mt-2 d-flex align-items-center gap-2">
-                    <label class="form-label mb-0 fw-semibold text-nowrap">🏅 Puntaje:</label>
+                    <label class="form-label mb-0 fw-semibold text-nowrap"> Puntaje:</label>
                     <div class="input-group" style="max-width:140px">
                       <input type="number" formControlName="puntaje" class="form-control form-control-sm"
                              [class.is-invalid]="enviado && preg.get('puntaje')?.invalid"
@@ -127,7 +127,7 @@
                     </div>
                     <small class="text-muted">/ 20</small>
                   </div>
-                  <small class="text-muted">☝️ Selecciona el radio de la opción correcta</small>
+                  <small class="text-muted"> Selecciona el radio de la opción correcta</small>
                 </div>
               </div>
             </div>
@@ -138,7 +138,7 @@
                  [class.alert-warning]="sumatoriaPuntajes !== 20">
               <strong>Suma total de puntajes: {{ sumatoriaPuntajes }} / 20</strong>
               <span *ngIf="sumatoriaPuntajes !== 20" class="ms-2 text-warning-emphasis">
-                ⚠️ Se recomienda que la suma sea exactamente 20.
+                 Se recomienda que la suma sea exactamente 20.
               </span>
             </div>
 
@@ -152,7 +152,7 @@
             <div class="d-grid">
               <button type="submit" class="btn btn-primary fw-bold" [disabled]="guardando">
                 <span *ngIf="guardando" class="spinner-border spinner-border-sm me-2"></span>
-                {{ guardando ? 'Guardando...' : '💾 Guardar Test en Firebase' }}
+                {{ guardando ? 'Guardando...' : ' Guardar Test en Firebase' }}
               </button>
             </div>
 
