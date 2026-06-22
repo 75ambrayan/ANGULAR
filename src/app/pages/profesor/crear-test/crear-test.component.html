@@ -1,0 +1,165 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">🎓 Panel del Profesor</h2>
+      <p class="text-muted mb-0">Gestiona tus tests y revisa resultados</p>
+    </div>
+    <button class="btn btn-outline-danger" (click)="logout()">Cerrar sesión</button>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- COLUMNA IZQUIERDA: Mis tests -->
+    <div class="col-md-5">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-dark text-white fw-bold">📋 Mis Tests</div>
+        <div class="card-body p-0">
+          <div *ngIf="cargandoTests" class="text-center p-4">
+            <div class="spinner-border text-primary"></div>
+          </div>
+          <div *ngIf="!cargandoTests && tests.length === 0" class="p-4 text-muted text-center">
+            No tienes tests creados aún.
+          </div>
+          <ul class="list-group list-group-flush">
+            <li *ngFor="let test of tests" class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">{{ test.titulo }}</div>
+                  <small class="text-muted">
+                    {{ test.preguntas.length }} preguntas ·
+                    {{ test.tiempoLimiteMinutos }} min ·
+                    {{ test.creadoEn }}
+                  </small>
+                  <div class="mt-1">
+                    <span class="badge" [class.bg-success]="test.activo" [class.bg-secondary]="!test.activo">
+                      {{ test.activo ? '🟢 Activo' : '⚪ Inactivo' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="d-flex flex-column gap-1 ms-2">
+                  <button class="btn btn-sm btn-success" *ngIf="!test.activo" (click)="activar(test)">Activar</button>
+                  <button class="btn btn-sm btn-warning" *ngIf="test.activo" (click)="desactivar(test)">Pausar</button>
+                  <button class="btn btn-sm btn-info text-white" (click)="verResultados(test)">Resultados</button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="eliminar(test)">Eliminar</button>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: Crear nuevo test -->
+    <div class="col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white fw-bold">➕ Crear Nuevo Test</div>
+        <div class="card-body">
+          <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+
+            <!-- Título -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Título del test *</label>
+              <input type="text" formControlName="titulo" class="form-control"
+                     [class.is-invalid]="enviado && form.get('titulo')?.invalid"
+                     placeholder="Ej: Examen de Angular - Unidad 1" />
+              <div class="invalid-feedback">Mínimo 5 caracteres.</div>
+            </div>
+
+            <!-- Tiempo límite -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">⏱️ Tiempo límite (minutos) *</label>
+              <div class="input-group" style="max-width:220px">
+                <input type="number" formControlName="tiempoLimiteMinutos" class="form-control"
+                       [class.is-invalid]="enviado && form.get('tiempoLimiteMinutos')?.invalid"
+                       min="1" max="180" />
+                <span class="input-group-text">min</span>
+                <div class="invalid-feedback">Entre 1 y 180 minutos.</div>
+              </div>
+              <small class="text-muted">Cuando se agote el tiempo, el test se enviará automáticamente con las respuestas que el alumno tenga hasta ese momento.</small>
+            </div>
+
+            <!-- Preguntas -->
+            <div formArrayName="preguntas">
+              <div *ngFor="let preg of preguntas.controls; let i = index" [formGroupName]="i"
+                   class="card mb-3 border-primary">
+                <div class="card-header d-flex justify-content-between align-items-center py-2">
+                  <span class="fw-semibold">Pregunta {{ i + 1 }}</span>
+                  <button type="button" class="btn btn-sm btn-outline-danger"
+                          *ngIf="preguntas.length > 1" (click)="eliminarPregunta(i)">✕</button>
+                </div>
+                <div class="card-body">
+                  <div class="mb-2">
+                    <input type="text" formControlName="texto" class="form-control"
+                           [class.is-invalid]="enviado && preg.get('texto')?.invalid"
+                           placeholder="Escribe la pregunta aquí..." />
+                    <div class="invalid-feedback">La pregunta es requerida.</div>
+                  </div>
+
+                  <div formArrayName="opciones">
+                    <div *ngFor="let op of getOpciones(i).controls; let j = index"
+                         class="input-group mb-2">
+                      <div class="input-group-text">
+                        <input
+                          type="radio"
+                          [name]="'correcta_' + i"
+                          [value]="j"
+                          [checked]="preg.get('respuestaCorrecta')?.value === j"
+                          (change)="preg.get('respuestaCorrecta')?.setValue(j)"
+                          title="Marcar como correcta"
+                        />
+                      </div>
+                      <input type="text" [formControlName]="j" class="form-control"
+                             [class.is-invalid]="enviado && op.invalid"
+                             [placeholder]="'Opción ' + (j+1)" />
+                    </div>
+                  </div>
+
+                  <!-- Puntaje por pregunta -->
+                  <div class="mt-2 d-flex align-items-center gap-2">
+                    <label class="form-label mb-0 fw-semibold text-nowrap">🏅 Puntaje:</label>
+                    <div class="input-group" style="max-width:140px">
+                      <input type="number" formControlName="puntaje" class="form-control form-control-sm"
+                             [class.is-invalid]="enviado && preg.get('puntaje')?.invalid"
+                             min="0" max="20" step="0.5" />
+                      <span class="input-group-text">pts</span>
+                    </div>
+                    <small class="text-muted">/ 20</small>
+                  </div>
+                  <small class="text-muted">☝️ Selecciona el radio de la opción correcta</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sumatoria y advertencia -->
+            <div class="alert mb-3 py-2"
+                 [class.alert-success]="sumatoriaPuntajes === 20"
+                 [class.alert-warning]="sumatoriaPuntajes !== 20">
+              <strong>Suma total de puntajes: {{ sumatoriaPuntajes }} / 20</strong>
+              <span *ngIf="sumatoriaPuntajes !== 20" class="ms-2 text-warning-emphasis">
+                ⚠️ Se recomienda que la suma sea exactamente 20.
+              </span>
+            </div>
+
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-outline-primary btn-sm"
+                      (click)="agregarPregunta()" [disabled]="preguntas.length >= 10">
+                + Agregar pregunta ({{ preguntas.length }}/10)
+              </button>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary fw-bold" [disabled]="guardando">
+                <span *ngIf="guardando" class="spinner-border spinner-border-sm me-2"></span>
+                {{ guardando ? 'Guardando...' : '💾 Guardar Test en Firebase' }}
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

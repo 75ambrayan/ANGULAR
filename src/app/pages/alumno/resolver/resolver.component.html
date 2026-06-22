@@ -1,0 +1,113 @@
+<div class="container mt-4" style="max-width:640px">
+
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-success"></div>
+    <p class="mt-2">Cargando test...</p>
+  </div>
+
+  <!-- Banner pausado por profe -->
+  <div *ngIf="pausadoPorProfe" class="alert alert-warning text-center fw-bold fs-5 mb-3">
+    ⏸️ El profesor pausó el examen. Tu test fue enviado automáticamente.
+  </div>
+
+  <!-- Banner tiempo agotado -->
+  <div *ngIf="tiempoAgotado" class="alert alert-danger text-center fw-bold fs-5 mb-3">
+    ⏰ ¡Tiempo agotado! Tu test fue enviado automáticamente.
+  </div>
+
+  <div *ngIf="!cargando && test">
+
+    <!-- Header con temporizador -->
+    <div class="card mb-3 border-0 shadow-sm"
+         [class.bg-success]="!tiempoEnPeligro && !tiempoAgotado"
+         [class.bg-danger]="tiempoEnPeligro || tiempoAgotado"
+         style="color:white">
+      <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-bold">{{ test.titulo }}</div>
+          <small>{{ nombreAlumno }}</small>
+        </div>
+        <div class="text-end">
+          <!-- Contador -->
+          <div class="fw-bold fs-4 font-monospace" [class.text-warning]="tiempoEnPeligro">
+            ⏱️ {{ tiempoFormateado }}
+          </div>
+          <small>{{ respondidas }}/{{ test.preguntas.length }} respondidas</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advertencia último minuto -->
+    <div *ngIf="tiempoEnPeligro && !tiempoAgotado" class="alert alert-warning py-2 text-center fw-semibold">
+      ⚠️ ¡Menos de 1 minuto! El test se enviará automáticamente cuando acabe el tiempo.
+    </div>
+
+    <!-- Navegador de preguntas -->
+    <div class="d-flex flex-wrap gap-1 mb-3">
+      <button *ngFor="let p of test.preguntas; let i = index"
+              class="btn btn-sm"
+              [class.btn-success]="respuestas[i] !== null && i !== preguntaActual"
+              [class.btn-primary]="i === preguntaActual"
+              [class.btn-outline-secondary]="respuestas[i] === null && i !== preguntaActual"
+              (click)="irA(i)">
+        {{ i + 1 }}
+      </button>
+    </div>
+
+    <!-- Pregunta actual -->
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <span class="fw-bold">Pregunta {{ preguntaActual + 1 }} de {{ test.preguntas.length }}</span>
+        <span class="badge bg-info text-dark">
+          🏅 {{ test.puntajePorPregunta[preguntaActual] }} pts
+        </span>
+      </div>
+      <div class="card-body">
+        <h5 class="mb-4">{{ test.preguntas[preguntaActual].texto }}</h5>
+
+        <div *ngFor="let op of test.preguntas[preguntaActual].opciones; let j = index"
+             class="p-3 mb-2 rounded border opcion"
+             [class.border-success]="respuestas[preguntaActual] === j"
+             [class.bg-success]="respuestas[preguntaActual] === j"
+             [class.text-white]="respuestas[preguntaActual] === j"
+             [class.border-secondary]="respuestas[preguntaActual] !== j"
+             style="cursor:pointer"
+             (click)="seleccionar(j)">
+          <span class="badge me-2" [class.bg-white]="respuestas[preguntaActual] === j"
+                [class.text-success]="respuestas[preguntaActual] === j"
+                [class.bg-secondary]="respuestas[preguntaActual] !== j">
+            {{ ['A','B','C','D'][j] }}
+          </span>
+          {{ op }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación -->
+    <div class="d-flex justify-content-between mb-3">
+      <button class="btn btn-outline-secondary" (click)="anterior()" [disabled]="preguntaActual === 0">
+        ← Anterior
+      </button>
+      <button class="btn btn-outline-primary" (click)="siguiente()"
+              [disabled]="preguntaActual === test.preguntas.length - 1">
+        Siguiente →
+      </button>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-warning">⚠️ {{ error }}</div>
+
+    <!-- Enviar -->
+    <div class="d-grid">
+      <button class="btn btn-success btn-lg fw-bold" (click)="enviar()" [disabled]="enviando || tiempoAgotado">
+        <span *ngIf="enviando" class="spinner-border spinner-border-sm me-2"></span>
+        {{ enviando ? 'Enviando...' : '📤 Enviar Test (' + respondidas + '/' + test.preguntas.length + ')' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.opcion:hover { opacity: 0.85; }
+</style>

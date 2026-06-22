@@ -1,0 +1,142 @@
+<div class="container mt-4">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a routerLink="/profesor/tests" class="btn btn-outline-secondary">← Volver</a>
+    <div>
+      <h3 class="fw-bold mb-0">📊 Resultados: {{ test?.titulo }}</h3>
+      <small class="text-muted">{{ respuestas.length }} alumno(s) completaron el test</small>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="row g-3 mb-4" *ngIf="respuestas.length > 0">
+    <div class="col-4">
+      <div class="card text-center border-0 bg-light">
+        <div class="card-body py-3">
+          <div class="fs-3 fw-bold text-primary">{{ respuestas.length }}</div>
+          <small class="text-muted">Alumnos</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="card text-center border-0 bg-light">
+        <div class="card-body py-3">
+          <div class="fs-3 fw-bold text-success">{{ promedioVigesimal | number:'1.0-2' }}</div>
+          <small class="text-muted">Promedio</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="card text-center border-0 bg-light">
+        <div class="card-body py-3">
+          <div class="fs-3 fw-bold text-warning">
+            {{ mejorNota | number:'1.0-2' }}
+          </div>
+          <small class="text-muted">Mejor nota</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2">Cargando respuestas...</p>
+  </div>
+
+  <!-- Sin respuestas -->
+  <div *ngIf="!cargando && respuestas.length === 0" class="alert alert-info">
+    📭 Ningún alumno ha respondido este test aún.
+  </div>
+
+  <!-- Tabla de resultados -->
+  <div *ngIf="!cargando && respuestas.length > 0" class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white fw-bold">🏆 Ranking de alumnos</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-secondary">
+          <tr>
+            <th>#</th>
+            <th>Alumno</th>
+            <th>Nota (0–20)</th>
+            <th>Correctas</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of respuestas; let i = index">
+            <td>
+              <span *ngIf="i === 0">🥇</span>
+              <span *ngIf="i === 1">🥈</span>
+              <span *ngIf="i === 2">🥉</span>
+              <span *ngIf="i > 2">{{ i + 1 }}</span>
+            </td>
+            <td class="fw-semibold">{{ r.nombreAlumno }}</td>
+            <td>
+              <span class="fw-bold fs-5"
+                    [class.text-success]="aprobado(r)"
+                    [class.text-danger]="!aprobado(r)">
+                {{ r.puntajeVigesimal | number:'1.0-2' }}
+              </span>
+              <small class="text-muted"> / 20</small>
+              <span *ngIf="r.enviadoPorTiempo" class="ms-1 badge bg-warning text-dark" title="Enviado por tiempo">⏰</span>
+            </td>
+            <td class="text-muted">{{ r.puntaje }} / {{ r.total }}</td>
+            <td>
+              <span class="badge" [class.bg-success]="aprobado(r)" [class.bg-danger]="!aprobado(r)">
+                {{ aprobado(r) ? '✅ Aprobado' : '❌ Desaprobado' }}
+              </span>
+            </td>
+            <td><small class="text-muted">{{ r.fecha }}</small></td>
+            <td>
+              <button class="btn btn-sm btn-outline-info" (click)="verDetalle(r)">Ver</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal detalle -->
+  <div *ngIf="alumnoDetalle && test" class="modal-overlay" (click)="cerrarDetalle()">
+    <div class="card shadow-lg" style="max-width:560px;width:100%;max-height:80vh;overflow-y:auto" (click)="$event.stopPropagation()">
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold">📄 {{ alumnoDetalle.nombreAlumno }}</span>
+        <span class="badge bg-light text-dark fs-6">
+          Nota: {{ alumnoDetalle.puntajeVigesimal | number:'1.0-2' }} / 20
+        </span>
+        <button class="btn btn-sm btn-light ms-2" (click)="cerrarDetalle()">✕</button>
+      </div>
+      <div class="card-body">
+        <div *ngFor="let preg of test.preguntas; let i = index" class="mb-3">
+          <p class="fw-semibold mb-1">
+            {{ i+1 }}. {{ preg.texto }}
+            <span class="badge bg-info text-dark ms-1">{{ test.puntajePorPregunta[i] }} pts</span>
+          </p>
+          <div *ngFor="let op of preg.opciones; let j = index"
+               class="px-3 py-1 rounded mb-1 small"
+               [class.bg-success]="j === preg.respuestaCorrecta"
+               [class.text-white]="j === preg.respuestaCorrecta"
+               [class.bg-danger]="j === alumnoDetalle.respuestas[i] && j !== preg.respuestaCorrecta"
+               [class.text-white]="j === alumnoDetalle.respuestas[i] && j !== preg.respuestaCorrecta"
+               [class.bg-light]="j !== preg.respuestaCorrecta && j !== alumnoDetalle.respuestas[i]">
+            {{ op }}
+            <span *ngIf="j === preg.respuestaCorrecta"> ✅</span>
+            <span *ngIf="j === alumnoDetalle.respuestas[i] && j !== preg.respuestaCorrecta"> ❌ (eligió esta)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 1rem;
+}
+</style>

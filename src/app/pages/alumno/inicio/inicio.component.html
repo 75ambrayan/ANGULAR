@@ -1,0 +1,48 @@
+<div class="container mt-5" style="max-width:480px">
+  <div class="text-center mb-4">
+    <div style="font-size:3rem">📝</div>
+    <h2 class="fw-bold">Portal del Alumno</h2>
+    <p class="text-muted">Ingresa tu nombre y resuelve el test activo</p>
+  </div>
+
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2">Buscando test activo...</p>
+  </div>
+
+  <div *ngIf="!cargando && !testActivo" class="alert alert-warning text-center">
+    <div style="font-size:2rem">⏳</div>
+    <strong>No hay ningún test activo en este momento.</strong>
+    <p class="mb-0 mt-1 small">Espera a que tu profesor active un test.</p>
+  </div>
+
+  <div *ngIf="!cargando && testActivo" class="card shadow-lg border-0">
+    <div class="card-header bg-success text-white text-center fw-bold py-3">
+      🟢 Test disponible: {{ testActivo.titulo }}
+    </div>
+    <div class="card-body p-4">
+      <p class="text-muted text-center mb-3">
+        {{ testActivo.preguntas.length }} preguntas · Responde con cuidado
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="comenzar()" novalidate>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Tu nombre completo *</label>
+          <input type="text" formControlName="nombre" class="form-control form-control-lg"
+                 [class.is-invalid]="enviado && form.get('nombre')?.invalid"
+                 placeholder="Ej: Juan Pérez" />
+          <div class="invalid-feedback">Mínimo 3 caracteres.</div>
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-success btn-lg fw-bold">
+            ¡Comenzar Test! →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <small class="text-muted">¿Eres el profesor? <a href="/login">Ingresa aquí</a></small>
+  </div>
+</div>
